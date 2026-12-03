@@ -88,6 +88,26 @@ entries:
   runwhen-local:
   - apiVersion: v2
     appVersion: 0.12.5
+    created: "2026-12-03T12:44:21.976352223Z"
+    dependencies:
+    - condition: runner.enabled
+      name: opentelemetry-collector
+      repository: https://open-telemetry.github.io/opentelemetry-helm-charts
+      version: 0.158.1
+    description: The RunWhen Local Helm Chart - Private runners powering Agentic AI
+    digest: 90aa092d2bd8b014d73cb392ce5e810aece5e7694ca39acc71bca7a587d7df8c
+    icon: https://storage.googleapis.com/runwhen-nonprod-shared-images/icons/runwhen_icon.png
+    maintainers:
+    - email: shea.stewart@runwhen.com
+      name: stewartshea
+      url: www.runwhen.com
+    name: runwhen-local
+    type: application
+    urls:
+    - https://github.com/runwhen-contrib/helm-charts/releases/download/runwhen-local-0.8.0/runwhen-local-0.8.0.tgz
+    version: 0.8.0
+  - apiVersion: v2
+    appVersion: 0.12.5
     created: "2026-11-03T01:26:20.896837504Z"
     dependencies:
     - condition: runner.enabled
@@ -1948,4 +1968,4 @@ entries:
     urls:
     - https://github.com/runwhen-contrib/helm-charts/releases/download/runwhen-local-0.0.12/runwhen-local-0.0.12.tgz
     version: 0.0.12
-generated: "2026-11-24T20:00:12.661342102Z"
+generated: "2026-12-03T12:44:21.976704174Z"
