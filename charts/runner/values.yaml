@@ -233,86 +233,31 @@ runner:
   # to explicitly override the platform-stated address.
   controlAddr: ""
   metrics:
+    # Sets the runner config's metricsAddr, not collector exporters.
     url: ""
-    # -- Client certificate (mTLS) for the OTel collector's
-    # prometheusremotewrite exporter. Disabled by default; enable when pushing
-    # to an mTLS Cortex endpoint.
+    # Legacy exporter settings retained for existing values files. The runner
+    # writes the collector relay from platform runtime telemetry settings;
+    # mtls and otlp values below do not configure collector destinations.
     mtls:
       enabled: false
-
-    # -- Opt-in OTLP export path for runner metrics. When enabled, the
-    # bundled OTel collector ALSO exports to `otlp.endpoint` (the
-    # platform's in-cluster collector fronting OpenObserve, or the
-    # observability service directly), so an install can migrate off
-    # Cortex/Mimir. Disabled by default: the `prometheusremotewrite`
-    # exporter above stays the default destination and the rendered
-    # collector config is unchanged while this block is off.
     otlp:
       enabled: false
-
-      # OTLP endpoint of the observability service or its in-cluster
-      # collector.
-      #   http/protobuf (default): an OTLP/HTTP base endpoint such as
-      #     `http://<release>-otel-collector:4318`. The `otlphttp`
-      #     exporter appends `/v1/metrics`. A value that already ends in
-      #     `/v1/metrics` is treated as a per-signal endpoint and used
-      #     verbatim.
-      #   grpc: a `host:port` endpoint such as
-      #     `<release>-otel-collector:4317`. Any `http(s)://` scheme is
-      #     stripped for the `otlp` exporter.
       endpoint: ""
-
-      # OTLP protocol: `http/protobuf` (default) or `grpc`.
       protocol: "http/protobuf"
-
-      # Extra headers sent with every OTLP request, e.g. an
-      # Authorization header for an authenticated OpenObserve endpoint.
       headers: {}
-
-      # Keep exporting to Cortex alongside OTLP. `true` (default)
-      # migrates additively, leaving the existing
-      # `prometheusremotewrite` exporter in both pipelines. Set `false`
-      # to cut over so OTLP becomes the only metrics destination.
       keepCortex: true
 
-  # -- Opt-in OTLP logs export path for the runner. Runner and worker
-  # pods write their logs to stdout; with this enabled the bundled OTel
-  # collector gains a `logs` pipeline that accepts OTLP logs on its
-  # existing `otlp` receiver (HTTP 4318 / gRPC 4317) and forwards them
-  # to the platform's observability service (OpenObserve). This is a
-  # separate decision from `runner.metrics.otlp` — logs are a different
-  # volume and carry independent endpoint/protocol/headers — so it is
-  # disabled by default and the rendered collector config is unchanged
-  # while this block is off.
   logs:
     otlp:
-      # The runner ships its own logs to its bundled collector (a LOCAL
-      # address, `http://<prefix>otel-collector:4318/v1/logs`), which then
-      # forwards them per the runner's PAPI-stated config. On by default so the
-      # runner contributes logs like every other component; set false to keep
-      # the runner's logs on stderr only.
+      # Enable the runner's log environment pointing to the bundled collector.
+      # On by default. The runner owns the collector's runtime logs pipeline;
+      # this switch does not render a collector logs pipeline or exporter.
       enabled: true
-
-      # OTLP endpoint for logs. Empty falls back to
-      # `runner.metrics.otlp.endpoint`, so a single endpoint can serve
-      # both signals.
-      #   http/protobuf (default): an OTLP/HTTP base endpoint such as
-      #     `http://<release>-otel-collector:4318`. The `otlphttp`
-      #     exporter appends `/v1/logs`. A value that already ends in
-      #     `/v1/logs` is treated as a per-signal endpoint and used
-      #     verbatim; a value ending in `/v1/metrics` (i.e. the metrics
-      #     endpoint reused here) is rewritten to `/v1/logs` rather than
-      #     emitting a mismatched URL.
-      #   grpc: a `host:port` endpoint such as
-      #     `<release>-otel-collector:4317`. Any `http(s)://` scheme is
-      #     stripped for the `otlp` exporter.
+      # Legacy destination settings; collector destinations come from runtime
+      # configuration, not these endpoint/headers values.
       endpoint: ""
-
-      # OTLP protocol: `http/protobuf` (default) or `grpc`.
+      # Protocol used from the runner to its local collector.
       protocol: "http/protobuf"
-
-      # Extra headers sent with every OTLP request, e.g. an
-      # Authorization header for an authenticated OpenObserve endpoint.
       headers: {}
 
   # securityContext (container) is used to set the security context for the runner container
@@ -568,8 +513,8 @@ runner:
 ## multi-release namespace safety. The bundled `opentelemetry-collector`
 ## subchart is auto-prefixed via parent-side shadow overrides of its
 ## `fullname` / `serviceAccountName` templates plus the
-## `runner.otelSubchartPrefix` / `runner.runnerMetricsTls`
-## helpers (see templates/_helpers.tpl). The values below are therefore
+## `runner.otelSubchartPrefix` helper (see templates/_helpers.tpl).
+## The values below are therefore
 ## blank or templated so the default derives `{prefix}` from the release
 ## name only (`{release}-`, truncated to 32 chars):
 ##
@@ -581,12 +526,8 @@ runner:
 ##   - `configMap.existingName` is a TEMPLATE that stays truthy (the subchart
 ##     `_pod.tpl` gates the config volume + `--config=/conf/relay.yaml` on
 ##     it, and its `configName` helper tpl-renders it). Do NOT blank it.
-##   - `extraVolumes[].secret.secretName` is a template resolving to
-##     `{prefix}runner-metrics-tls`, matching what a prefix-aware
-##     runwhen-runner writes.
 ##
-## See README's "Multi-release naming" section for the full renamed-resource
-## table.
+## See README's "Multi-release naming" section for prefix and Secret naming.
 opentelemetry-collector:
   fullnameOverride: ""
   mode: deployment
@@ -645,9 +586,8 @@ opentelemetry-collector:
   #   # NO_PROXY environment variable
   #   - name: NO_PROXY
   #     value: "127.0.0.1,localhost,$(KUBERNETES_SERVICE_HOST)"
-  # -- TLS volume for the OTel collector's mTLS client cert. Empty by default
-  #    because runner.metrics.mtls.enabled defaults to false; populate when
-  #    mTLS is enabled and the runner-metrics-tls Secret exists.
+  # Optional operator-provided collector volumes. The chart mounts no
+  # platform metric certificate Secret by default.
   extraVolumes: []
   extraVolumeMounts: []
   resources:

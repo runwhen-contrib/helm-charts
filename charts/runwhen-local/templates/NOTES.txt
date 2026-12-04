@@ -1,0 +1,7 @@
+WARNING: runwhen-local is deprecated. Version 0.8.1 is the final chart release.
+Install workspace remote runners with runwhen-contrib/runner instead:
+https://github.com/runwhen-contrib/helm-charts/tree/main/charts/runner
+
+Before migrating, preserve the runner resource prefix, registration and
+credentials Secrets, service account identity, and any discovery dependencies.
+Standalone RunWhen Local Docker and MCP discovery remain supported.
