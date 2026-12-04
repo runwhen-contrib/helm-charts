@@ -1,4 +1,16 @@
-# RunWhen Local Helm Chart
+# RunWhen Local Helm Chart (deprecated)
+
+> **Final chart version: 0.8.1.** Install workspace remote runners with
+> [`charts/runner`](../runner/README.md). This combined discovery/runner chart
+> receives no further image or dependency bumps. Standalone RunWhen Local
+> [Docker and MCP discovery](https://github.com/runwhen-contrib/runwhen-local)
+> remain supported.
+>
+> Before migrating an existing release, preserve its runner resource prefix,
+> registration and credentials Secrets, service account identity and discovery
+> dependencies. Changing the chart name can change resource names; follow the
+> [runner migration guidance](../runner/README.md#migrating-from-runwhen-local).
+
 
 This Helm chart deploys [RunWhen Local](https://www.runwhen.com) into Kubernetes environments. It installs the **Workspace Builder**, a **Runner**, and supporting infrastructure that together provide automated discovery of your environment and private execution of troubleshooting and operational tasks from the [RunWhen Platform](https://docs.runwhen.com/platform-documentation).
 
@@ -24,7 +36,7 @@ Workers are long-running pods managed by the runner, each dedicated to a specifi
 The default values in this helm chart will:
 - Create a service account with **view** permissions at the **cluster scope**, enabling the workspace builder to discover resources in all namespaces
 - Use in-cluster authentication for discovery (single-cluster only)
-- Pin the [workspace builder image](https://github.com/runwhen-contrib/runwhen-local/pkgs/container/runwhen-local) to the chart `appVersion` (not `latest`; see `.cursor/skills/sync-rwl-image-version/SKILL.md` when bumping)
+- Pin the [workspace builder image](https://github.com/runwhen-contrib/runwhen-local/pkgs/container/runwhen-local) to the chart `appVersion` (not `latest`; frozen with this final chart release)
 - Enable the runner with the [rw-cli-codecollection](https://github.com/runwhen-contrib/rw-cli-codecollection)
 - Not create an ingress object
 - Rediscover resources every 14400 seconds (4 hours)

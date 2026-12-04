@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Print the latest runwhen-local GitHub release tag without the leading "v".
-# Used when pinning charts/runwhen-local Chart.yaml appVersion.
+# Standalone image lookup only. The deprecated charts/runwhen-local is frozen;
+# never use this result to bump that chart or its appVersion.
 #
 # Usage (from helm-charts repo root):
 #   .cursor/skills/sync-rwl-image-version/scripts/latest-rwl-release.sh

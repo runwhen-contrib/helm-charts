@@ -2,7 +2,8 @@ apiVersion: v2
 name: runwhen-local
 description: The RunWhen Local Helm Chart - Private runners powering Agentic AI
 type: application
-version: 0.8.0
+deprecated: true
+version: 0.8.1
 appVersion: "0.12.5"
 icon: https://storage.googleapis.com/runwhen-nonprod-shared-images/icons/runwhen_icon.png
 dependencies:
@@ -10,7 +11,3 @@ dependencies:
     version: "0.158.1"
     repository: "https://open-telemetry.github.io/opentelemetry-helm-charts"
     condition: runner.enabled
-maintainers:
-- email: shea.stewart@runwhen.com
-  name: stewartshea
-  url: www.runwhen.com

@@ -8,19 +8,42 @@ Helm charts for RunWhen's open-source and community components.
 
 | Chart | Description | Docs |
 |---|---|---|
-| [`charts/runwhen-local`](charts/runwhen-local/) | Deploys the RunWhen Local workspace builder, runner, and workers — private discovery and task execution inside your Kubernetes cluster. | [`README`](charts/runwhen-local/README.md) · [`values.yaml`](charts/runwhen-local/values.yaml) |
+| [`charts/runner`](charts/runner/) | Installs a workspace remote runner and its OpenTelemetry collector. | [`README`](charts/runner/README.md) · [`values.yaml`](charts/runner/values.yaml) |
+| [`charts/runwhen-local`](charts/runwhen-local/) | Deprecated combined discovery/runner chart; final version 0.8.1. | [`Migration guidance`](charts/runner/README.md#migrating-from-runwhen-local) |
 
 ## Quickstart
+
+Create the registration Secret using the install instructions supplied by your
+RunWhen workspace, then install the pinned runner chart:
 
 ```console
 helm repo add runwhen-contrib https://runwhen-contrib.github.io/helm-charts
 helm repo update
-helm install my-runwhen runwhen-contrib/runwhen-local -n runwhen-local --create-namespace
+helm upgrade --install runwhen-runner runwhen-contrib/runner --version 0.1.3 \
+  -n runwhen-runner --create-namespace --set runner.enabled=true
 ```
 
-See the [chart README](charts/runwhen-local/README.md) for full configuration, prerequisites, and troubleshooting.
+The release above uses `runwhen-runner-runner-registration-token` (key `token`)
+in namespace `runwhen-runner`. See the [runner README](charts/runner/README.md)
+for registration, configuration and migration details.
 
-## Log Levels
+Org runners remain part of the platform chart; workspace hosted runners are
+provisioned directly by the platform. Only workspace remote runners use this
+chart. Standalone [RunWhen Local Docker and MCP discovery](https://github.com/runwhen-contrib/runwhen-local)
+remain supported.
+
+## Releases
+
+The automated release workflow packages only `charts/runner`.
+`runwhen-local` 0.8.1 is the final deprecation release and must be packaged and
+published once by a maintainer, including updating the Helm repository index.
+It is intentionally excluded from automated releases and dependency updates.
+Do not bump its images, appVersion, chart version or dependencies afterward.
+
+## Archived combined-chart log configuration
+
+The workspace-builder settings below apply only to the deprecated combined
+chart. New runner installs use `runner.log.level` or `runner.debugLogs`.
 
 The workspace builder supports granular log level control via environment variables. Each module (indexers, enrichers, renderers, core) can be set independently, or you can toggle debug logging globally.
 
@@ -29,7 +52,7 @@ The workspace builder supports granular log level control via environment variab
 Enable debug logging for all workspace builder modules:
 
 ```console
-helm install my-runwhen runwhen-contrib/runwhen-local \
+helm upgrade my-runwhen runwhen-contrib/runwhen-local --version 0.8.1 \
   --set workspaceBuilder.debugLogs=true
 ```
 

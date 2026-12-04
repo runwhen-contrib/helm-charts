@@ -11,7 +11,13 @@ description: >-
   opentelemetry-collector subchart caveat and unit-test expectations.
 ---
 
-# Enterprise BYO checklist — new service in `runwhen-local`
+# Enterprise BYO checklist — archived `runwhen-local` guidance
+
+`charts/runwhen-local` is deprecated and frozen at 0.8.1. Do not add services or
+bump images, chart version, appVersion or dependencies there. The historical
+checklist below documents the archived chart only. New workspace remote runner
+work belongs in `charts/runner`, using that chart's `runner.*` helpers.
+
 
 Every workload added to `charts/runwhen-local/templates/` MUST consume the
 BYO extension points the chart already exposes (and add the missing ones
